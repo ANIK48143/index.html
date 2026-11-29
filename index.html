@@ -1,0 +1,751 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10233f">
+<title>Self Future Online Work</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#172b4d;
+}
+header{
+  background:#10233f;
+  color:white;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{font-size:20px;font-weight:bold}
+.container{max-width:700px;margin:auto;padding:15px}
+.card{
+  background:white;
+  border-radius:15px;
+  padding:18px;
+  margin-bottom:15px;
+  box-shadow:0 3px 12px #0000000c;
+}
+h2{font-size:20px}
+input,textarea,button{
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  border-radius:9px;
+  font-size:16px;
+}
+input,textarea{border:1px solid #ddd}
+button{
+  border:none;
+  background:#1765d1;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+.secondary{background:#e5edf8;color:#18365c}
+.danger{background:#c62828}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+nav button{flex:1;min-width:70px}
+.hidden{display:none!important}
+.task{
+  padding:14px;
+  border:1px solid #e3e8ef;
+  border-radius:12px;
+  margin:10px 0;
+}
+.balance{
+  font-size:28px;
+  color:#087443;
+  font-weight:bold;
+}
+.small{font-size:13px;color:#667085}
+#message{white-space:pre-wrap;margin:10px 0;color:#075e38}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🌱 Self Future</div>
+  <button id="logout" class="hidden secondary"
+  style="width:auto">লগআউট</button>
+</header>
+
+<div class="container">
+
+<!-- LOGIN / REGISTER -->
+<section id="authSection">
+<div class="card">
+
+<h2>Self Future Online Work</h2>
+<p>অনলাইনে কাজ করুন, নিজের ভবিষ্যৎ গড়ুন।</p>
+
+<button id="loginMode">লগইন</button>
+<button id="registerMode" class="secondary">নতুন অ্যাকাউন্ট</button>
+
+<div id="loginForm">
+<input id="loginEmail" type="email" placeholder="ইমেইল">
+<input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="loginButton">লগইন করুন</button>
+</div>
+
+<div id="registerForm" class="hidden">
+<input id="name" placeholder="আপনার নাম">
+<input id="regEmail" type="email" placeholder="ইমেইল">
+<input id="regPassword" type="password" placeholder="পাসওয়ার্ড (৬ অক্ষর বা বেশি)">
+<button id="registerButton">অ্যাকাউন্ট তৈরি করুন</button>
+</div>
+
+</div>
+</section>
+
+<!-- MAIN APP -->
+<section id="appSection" class="hidden">
+
+<nav>
+<button onclick="openTab('home')">হোম</button>
+<button onclick="openTab('tasks')">কাজ</button>
+<button onclick="openTab('income')">আয়</button>
+<button onclick="openTab('profile')">প্রোফাইল</button>
+<button id="adminButton" class="hidden"
+onclick="openTab('admin')">অ্যাডমিন</button>
+</nav>
+
+<!-- HOME -->
+<div id="home">
+
+<div class="card">
+<h2 id="welcome">স্বাগতম</h2>
+<p>Self Future Online Work</p>
+</div>
+
+<div class="card">
+<p>আপনার বর্তমান ব্যালেন্স</p>
+<div class="balance" id="balance">৳ ০</div>
+</div>
+
+<div class="card">
+<h2>আমাদের প্ল্যাটফর্ম</h2>
+<p>💼 অনলাইন কাজ</p>
+<p>📝 কাজ জমা</p>
+<p>💰 আয়ের হিসাব</p>
+<p>👤 ব্যক্তিগত অ্যাকাউন্ট</p>
+</div>
+
+</div>
+
+<!-- TASKS -->
+<div id="tasks" class="hidden">
+<div class="card">
+<h2>কাজের তালিকা</h2>
+<div id="taskList">কাজ লোড হচ্ছে...</div>
+</div>
+</div>
+
+<!-- INCOME -->
+<div id="income" class="hidden">
+<div class="card">
+<h2>আমার আয়</h2>
+<div class="balance" id="incomeBalance">৳ ০</div>
+<p>মোট অনুমোদিত আয়: <b id="totalEarned">৳ ০</b></p>
+</div>
+
+<div class="card">
+<h2>আমার জমা দেওয়া কাজ</h2>
+<div id="submissionList">লোড হচ্ছে...</div>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="hidden">
+<div class="card">
+<h2>আমার প্রোফাইল</h2>
+<p id="profileName"></p>
+<p id="profileEmail"></p>
+<button onclick="refreshData()">তথ্য রিফ্রেশ</button>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+
+<div class="card">
+<h2>নতুন কাজ তৈরি করুন</h2>
+<input id="taskTitle" placeholder="কাজের নাম">
+<textarea id="taskDescription" placeholder="কাজের বিবরণ"></textarea>
+<input id="taskReward" type="number" placeholder="কাজের পুরস্কার (৳)">
+<button onclick="createTask()">কাজ প্রকাশ করুন</button>
+</div>
+
+<div class="card">
+<h2>জমা যাচাই</h2>
+<div id="pendingList">লোড হচ্ছে...</div>
+</div>
+
+</div>
+
+</section>
+
+<div id="message"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+
+// ==================================
+// FIREBASE CONFIG
+// আপনার Firebase Web App-এর তথ্য বসান
+// ==================================
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  databaseURL: "YOUR_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+// Firebase চালু
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+let currentUser = null;
+let isAdmin = false;
+
+// ==================================
+// UTILITIES
+// ==================================
+
+const $ = id => document.getElementById(id);
+
+function message(text){
+  $("message").textContent = text;
+}
+
+function money(amount){
+  return "৳ " + (Number(amount)||0).toLocaleString("bn-BD");
+}
+
+function escapeHTML(text){
+  return String(text ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+// ==================================
+// AUTH MODE
+// ==================================
+
+$("loginMode").onclick = () => {
+  $("loginForm").classList.remove("hidden");
+  $("registerForm").classList.add("hidden");
+};
+
+$("registerMode").onclick = () => {
+  $("registerForm").classList.remove("hidden");
+  $("loginForm").classList.add("hidden");
+};
+
+// ==================================
+// REGISTER
+// ==================================
+
+$("registerButton").onclick = async () => {
+
+  const name = $("name").value.trim();
+  const email = $("regEmail").value.trim();
+  const password = $("regPassword").value;
+
+  if(!name || !email || !password){
+    message("সব তথ্য পূরণ করুন");
+    return;
+  }
+
+  if(password.length < 6){
+    message("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে");
+    return;
+  }
+
+  try{
+
+    const result =
+      await auth.createUserWithEmailAndPassword(email,password);
+
+    await db.ref("users/"+result.user.uid).set({
+      name:name,
+      email:email,
+      createdAt:Date.now()
+    });
+
+    await db.ref("wallets/"+result.user.uid).set({
+      balance:0,
+      totalEarned:0
+    });
+
+    message("অ্যাকাউন্ট তৈরি হয়েছে");
+
+  }catch(error){
+    message(error.message);
+  }
+
+};
+
+// ==================================
+// LOGIN
+// ==================================
+
+$("loginButton").onclick = async () => {
+
+  try{
+
+    await auth.signInWithEmailAndPassword(
+      $("loginEmail").value.trim(),
+      $("loginPassword").value
+    );
+
+  }catch(error){
+    message(error.message);
+  }
+
+};
+
+// ==================================
+// LOGOUT
+// ==================================
+
+$("logout").onclick = () => auth.signOut();
+
+// ==================================
+// AUTH STATE
+// ==================================
+
+auth.onAuthStateChanged(async user => {
+
+  currentUser = user;
+
+  if(!user){
+
+    $("authSection").classList.remove("hidden");
+    $("appSection").classList.add("hidden");
+    $("logout").classList.add("hidden");
+
+    return;
+  }
+
+  $("authSection").classList.add("hidden");
+  $("appSection").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+
+  const userData =
+    await db.ref("users/"+user.uid).get();
+
+  const profile = userData.val() || {};
+
+  $("welcome").textContent =
+    "স্বাগতম, "+(profile.name || user.email);
+
+  $("profileName").textContent =
+    "নাম: "+(profile.name || "");
+
+  $("profileEmail").textContent =
+    "ইমেইল: "+user.email;
+
+  // Admin যাচাই
+  const adminData =
+    await db.ref("admins/"+user.uid).get();
+
+  isAdmin = adminData.val() === true;
+
+  $("adminButton").classList.toggle("hidden",!isAdmin);
+
+  refreshData();
+
+});
+
+// ==================================
+// TABS
+// ==================================
+
+function openTab(tab){
+
+  ["home","tasks","income","profile","admin"]
+  .forEach(id => {
+    $(id).classList.add("hidden");
+  });
+
+  $(tab).classList.remove("hidden");
+
+  if(tab==="tasks") loadTasks();
+  if(tab==="income") loadSubmissions();
+  if(tab==="admin" && isAdmin) loadPending();
+}
+
+// ==================================
+// WALLET
+// ==================================
+
+async function refreshData(){
+
+  if(!currentUser)return;
+
+  const snap =
+    await db.ref("wallets/"+currentUser.uid).get();
+
+  const wallet = snap.val() || {};
+
+  $("balance").textContent =
+    money(wallet.balance);
+
+  $("incomeBalance").textContent =
+    money(wallet.balance);
+
+  $("totalEarned").textContent =
+    money(wallet.totalEarned);
+
+}
+
+// ==================================
+// LOAD TASKS
+// ==================================
+
+async function loadTasks(){
+
+  const snap = await db.ref("tasks").get();
+
+  const tasks = snap.val() || {};
+
+  const entries = Object.entries(tasks)
+    .filter(([id,task]) => task.active !== false)
+    .reverse();
+
+  if(entries.length===0){
+
+    $("taskList").innerHTML =
+      "বর্তমানে কোনো কাজ নেই";
+
+    return;
+  }
+
+  $("taskList").innerHTML = entries.map(([id,task]) => `
+
+    <div class="task">
+
+      <h3>${escapeHTML(task.title)}</h3>
+
+      <p>${escapeHTML(task.description)}</p>
+
+      <p><b>পুরস্কার: ${money(task.reward)}</b></p>
+
+      <button onclick="submitWork('${id}')">
+        কাজ জমা দিন
+      </button>
+
+    </div>
+
+  `).join("");
+
+}
+
+// ==================================
+// SUBMIT WORK
+// ==================================
+
+async function submitWork(taskId){
+
+  const proof = prompt(
+    "আপনার কাজের লিংক অথবা প্রমাণ লিখুন:"
+  );
+
+  if(!proof)return;
+
+  try{
+
+    await db.ref("submissions").push({
+
+      uid:currentUser.uid,
+      taskId:taskId,
+      proof:proof,
+      status:"pending",
+      submittedAt:Date.now()
+
+    });
+
+    message("কাজ জমা হয়েছে। যাচাইয়ের অপেক্ষায় থাকুন।");
+
+    loadSubmissions();
+
+  }catch(error){
+
+    message(error.message);
+
+  }
+
+}
+
+// ==================================
+// USER SUBMISSIONS
+// ==================================
+
+async function loadSubmissions(){
+
+  const snap =
+    await db.ref("submissions")
+    .orderByChild("uid")
+    .equalTo(currentUser.uid)
+    .get();
+
+  const submissions = snap.val() || {};
+
+  const items = Object.values(submissions).reverse();
+
+  if(items.length===0){
+
+    $("submissionList").innerHTML =
+      "আপনি এখনো কোনো কাজ জমা দেননি";
+
+    return;
+  }
+
+  $("submissionList").innerHTML = items.map(item => `
+
+    <div class="task">
+
+      <p>প্রমাণ: ${escapeHTML(item.proof)}</p>
+
+      <p>স্ট্যাটাস:
+        <b>${escapeHTML(item.status)}</b>
+      </p>
+
+    </div>
+
+  `).join("");
+
+}
+
+// ==================================
+// ADMIN CREATE TASK
+// ==================================
+
+async function createTask(){
+
+  if(!isAdmin){
+    message("অ্যাডমিন অনুমতি নেই");
+    return;
+  }
+
+  const title = $("taskTitle").value.trim();
+  const description = $("taskDescription").value.trim();
+  const reward = Number($("taskReward").value);
+
+  if(!title || !description || reward<0){
+    message("সঠিক তথ্য দিন");
+    return;
+  }
+
+  try{
+
+    await db.ref("tasks").push({
+
+      title,
+      description,
+      reward,
+      active:true,
+      createdAt:Date.now(),
+      createdBy:currentUser.uid
+
+    });
+
+    message("কাজ প্রকাশ করা হয়েছে");
+
+    $("taskTitle").value="";
+    $("taskDescription").value="";
+    $("taskReward").value="";
+
+    loadTasks();
+
+  }catch(error){
+
+    message(error.message);
+
+  }
+
+}
+
+// ==================================
+// ADMIN PENDING SUBMISSIONS
+// ==================================
+
+async function loadPending(){
+
+  if(!isAdmin)return;
+
+  const snap =
+    await db.ref("submissions")
+    .orderByChild("status")
+    .equalTo("pending")
+    .get();
+
+  const data = snap.val() || {};
+
+  const items = Object.entries(data);
+
+  if(items.length===0){
+
+    $("pendingList").innerHTML =
+      "কোনো অপেক্ষমাণ জমা নেই";
+
+    return;
+  }
+
+  $("pendingList").innerHTML = items.map(([id,item]) => `
+
+    <div class="task">
+
+      <p>ইউজার: ${escapeHTML(item.uid)}</p>
+
+      <p>কাজ ID: ${escapeHTML(item.taskId)}</p>
+
+      <p>প্রমাণ: ${escapeHTML(item.proof)}</p>
+
+      <button onclick="approveWork('${id}')">
+        অনুমোদন
+      </button>
+
+      <button class="danger"
+      onclick="rejectWork('${id}')">
+        বাতিল
+      </button>
+
+    </div>
+
+  `).join("");
+
+}
+
+// ==================================
+// APPROVE WORK
+// ==================================
+
+async function approveWork(id){
+
+  if(!isAdmin)return;
+
+  const submissionRef =
+    db.ref("submissions/"+id);
+
+  const submissionSnap =
+    await submissionRef.get();
+
+  const submission = submissionSnap.val();
+
+  if(!submission || submission.status!=="pending"){
+    message("এই জমা ইতিমধ্যে যাচাই হয়েছে");
+    return;
+  }
+
+  const taskSnap =
+    await db.ref("tasks/"+submission.taskId).get();
+
+  const task = taskSnap.val();
+
+  if(!task){
+    message("কাজটি পাওয়া যায়নি");
+    return;
+  }
+
+  const reward = Number(task.reward)||0;
+
+  // জমা অনুমোদন
+  await submissionRef.update({
+    status:"approved",
+    reviewedAt:Date.now(),
+    reviewedBy:currentUser.uid
+  });
+
+  // Wallet update
+  const walletRef =
+    db.ref("wallets/"+submission.uid);
+
+  await walletRef.transaction(wallet => {
+
+    wallet = wallet || {
+      balance:0,
+      totalEarned:0
+    };
+
+    wallet.balance =
+      (Number(wallet.balance)||0)+reward;
+
+    wallet.totalEarned =
+      (Number(wallet.totalEarned)||0)+reward;
+
+    return wallet;
+
+  });
+
+  message("কাজ অনুমোদন করা হয়েছে");
+
+  loadPending();
+
+}
+
+// ==================================
+// REJECT WORK
+// ==================================
+
+async function rejectWork(id){
+
+  if(!isAdmin)return;
+
+  await db.ref("submissions/"+id).update({
+
+    status:"rejected",
+    reviewedAt:Date.now(),
+    reviewedBy:currentUser.uid
+
+  });
+
+  message("কাজ বাতিল করা হয়েছে");
+
+  loadPending();
+
+}
+
+// ==================================
+// PWA
+// ==================================
+
+if("serviceWorker" in navigator){
+
+  window.addEventListener("load",()=>{
+
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch(error=>console.log(error));
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
